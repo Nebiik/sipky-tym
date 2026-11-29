@@ -19,7 +19,8 @@ import {
   START, other, dartLabel, newLeg, remaining, turnOf, needsBull,
   checkEntry, addOur, addOpp, endLeg, undoVisit, isEmptyLeg, crossOf, sideStats, tally, matchState,
   roundSummary, playerTotals, visitBetons, BETON_FINE,
-  roundOutcome, opponentTotals, teamTotals, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition
+  roundOutcome, opponentTotals, teamTotals, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition,
+  setLegWinner, trimAfterDecision
 } from "./scoring.js";
 
 /* ---------- základ ---------- */
@@ -1645,13 +1646,27 @@ function viewScoring(r, m) {
 
   const hist = last ? `<h2>Kola ${legs.length > 1 ? `v legu ${legs.length}` : ""}</h2>${visitsTable(last) || `<p class="muted">Zatím nic.</p>`}` : "";
 
+  // omylem zadaný vítěz legu se dá opravit, aniž by se ztratily zapsané hody
+  const doneLegs = legs.map((leg, i) => ({ leg, i })).filter((x) => x.leg.winner);
+  const fixBox = doneLegs.length ? `
+    <details class="manual fixlegs"><summary>Opravit výsledek legu</summary>
+      <p class="muted hint">Změní jen to, kdo leg vyhrál. Všechny zapsané hody zůstanou. Zavírací kolo původního vítěze se zahodí, protože se ve skutečnosti nestalo.</p>
+      ${doneLegs.map(({ leg, i }) => {
+        const other = leg.winner === "our" ? "opp" : "our";
+        return `<div class="fixrow">
+          <span>Leg ${i + 1}: vyhrál <strong>${esc(nm(leg.winner))}</strong>${leg.end === "bull" ? " (středy)" : ""}</span>
+          <button class="btn" data-action="leg-fix" data-i="${i}" data-who="${other}">Opravit na ${esc(nm(other))}</button>
+        </div>`;
+      }).join("")}
+    </details>` : "";
+
   return `
     <div class="scorebar">
       <button class="link" data-action="match-back" aria-label="Zpět do kola vs. ${esc(r.opponent)}">‹ Kolo</button>
       <strong>Zápas ${m.slot}</strong>
       <span class="muted">na ${m.legsToWin} ${legWord(m.legsToWin)}</span>
     </div>
-    ${board}${panel}${tools}${hist}`;
+    ${board}${panel}${tools}${fixBox}${hist}`;
 }
 
 function viewMatchSummary(r, m) {
@@ -2420,6 +2435,23 @@ document.addEventListener("click", async (e) => {
       case "pad-used": state.padUsed = Number(t.dataset.u); render(); break;
       case "pad-beton": { const n = Number(t.dataset.n); state.padBeton = state.padBeton === n ? 0 : n; render(); break; }
       case "pad-ok": await actEntry(null, Number(state.padInput)); break;
+      case "leg-fix": {
+        const m = state.matches.get(state.mslot);
+        const i = Number(t.dataset.i);
+        const who = t.dataset.who === "our" ? "our" : "opp";
+        const leg = m?.legs?.[i];
+        if (!m || !leg?.winner || leg.winner === who) break;
+        const who2 = who === "our" ? m.ourName : m.oppName;
+        if (!confirm(`Opravit leg ${i + 1}: vyhrál ${who2}? Zapsané hody zůstanou.`)) break;
+        await mutateMatch(state.mslot, (legs, mm) => {
+          legs[i] = setLegWinner(legs[i], who);
+          const kept = trimAfterDecision(legs, mm.legsToWin);
+          legs.splice(0, legs.length, ...kept);
+        });
+        resetPad();
+        toast("Výsledek legu je opravený.");
+        break;
+      }
       case "pad-same": {
         const legs = state.matches.get(state.mslot)?.legs || [];
         const leg = legs[legs.length - 1];

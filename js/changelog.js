@@ -1,7 +1,15 @@
 // Přehled verzí. Novou verzi přidej úplně nahoru a zvyš VERSION.
-export const VERSION = "0.24";
+export const VERSION = "0.25";
 
 export const CHANGELOG = [
+  {
+    version: "0.25",
+    date: "29. 11. 2026",
+    changes: [
+      "Na obrazovce zápasu přibylo Opravit výsledek legu. Když se omylem zapsalo, že leg vyhrál někdo jiný, jedním klepnutím se vítěz opraví a všechny zapsané hody zůstanou. Zavírací kolo původního vítěze se zahodí, protože se ve skutečnosti nestalo, takže se nezkreslí průměr ani křížky.",
+      "Po opravě se zápas přepočítá: když je tím rozhodnutý, nabídne se Uložit zápas a prázdný leg navíc zmizí. Leg ukončený na středy zůstane středy."
+    ]
+  },
   {
     version: "0.24",
     date: "25. 11. 2026",

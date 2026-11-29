@@ -394,3 +394,32 @@ export function setLineupPosition(list, index, id) {
   l[index] = id || "";
   return l;
 }
+
+/* ---------- oprava omylem zadaného vítěze legu ---------- */
+
+// Změní, kdo leg vyhrál, a všechny zapsané hody zůstanou. Zavírací kolo původního vítěze se zahodí,
+// protože se ve skutečnosti nestalo (jinak by se zkreslil jeho průměr). Středy zůstávají středy.
+export function setLegWinner(leg, who) {
+  if (!leg.winner || leg.winner === who) return leg;
+  const L = clone(leg);
+  L.cur = [];
+  const last = L.visits[L.visits.length - 1];
+  if (last?.out && last.by === leg.winner) L.visits.pop();
+  L.winner = who;
+  if (L.end !== "bull") L.end = "checkout";
+  return L;
+}
+
+// Jakmile je zápas rozhodnutý, prázdné legy za rozhodujícím legem už nemají smysl (třeba rozehraný třetí leg).
+// Legy se zapsanými hody se nikdy nemažou.
+export function trimAfterDecision(legs, legsToWin) {
+  let our = 0;
+  let opp = 0;
+  for (let i = 0; i < legs.length; i++) {
+    if (legs[i].winner === "our") our++; else if (legs[i].winner === "opp") opp++;
+    if (our >= legsToWin || opp >= legsToWin) {
+      return legs.filter((l, j) => j <= i || l.winner || l.visits.length || (l.cur && l.cur.length));
+    }
+  }
+  return legs;
+}

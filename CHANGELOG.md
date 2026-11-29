@@ -3,6 +3,11 @@
 Nejnovější je nahoře. Stejný přehled je v aplikaci v záložce Tým.
 
 
+## Verze 0.25 (29. 11. 2026)
+
+- Na obrazovce zápasu přibylo Opravit výsledek legu. Když se omylem zapsalo, že leg vyhrál někdo jiný, jedním klepnutím se vítěz opraví a všechny zapsané hody zůstanou. Zavírací kolo původního vítěze se zahodí, protože se ve skutečnosti nestalo, takže se nezkreslí průměr ani křížky.
+- Po opravě se zápas přepočítá: když je tím rozhodnutý, nabídne se Uložit zápas a prázdný leg navíc zmizí. Leg ukončený na středy zůstane středy.
+
 ## Verze 0.24 (25. 11. 2026)
 
 - V kole je nahoře blok Sestava podle archu: vybereš, kdo hraje na pozici D1 až D4 (doma), nebo H1 až H4 (venku). Hráč nemůže být na dvou pozicích, při výběru už zařazeného se dva prohodí.

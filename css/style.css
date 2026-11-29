@@ -774,3 +774,9 @@ button.link { padding-block: .5rem; }
 .lp-row { display: grid; grid-template-columns: 2.4rem 1fr; align-items: center; gap: .4rem; }
 .lp-pos { font-weight: 800; color: var(--dim); }
 .lp-row select { width: 100%; min-width: 0; }
+
+/* oprava výsledku legu */
+.fixlegs { margin-top: .6rem; }
+.fixrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.fixrow span { min-width: 0; overflow-wrap: anywhere; }
+.fixrow .btn { flex: none; }
