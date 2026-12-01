@@ -713,7 +713,7 @@ h2.first { margin-top: 0; }
 @keyframes pulse-opp { 0%, 100% { box-shadow: 0 0 0 0 rgba(214, 58, 47, 0); } 50% { box-shadow: 0 0 0 5px rgba(214, 58, 47, .3); } }
 
 /* oslava výhry legu a zápasu */
-.flash { position: fixed; left: 50%; top: 36%; z-index: 60; display: grid; gap: .2rem; justify-items: center; max-width: 86vw; padding: 1rem 1.7rem; text-align: center; pointer-events: none; border-radius: 22px; box-shadow: 0 16px 44px rgba(0, 0, 0, .45); animation: flashpop 1.7s cubic-bezier(.2, .9, .3, 1.15) both; }
+.flash { position: fixed; left: 50%; top: 36%; z-index: 60; display: grid; gap: .2rem; justify-items: center; max-width: 86vw; padding: 1rem 1.7rem; text-align: center; pointer-events: none; border-radius: 22px; box-shadow: 0 16px 44px rgba(0, 0, 0, .45); animation: flashpop var(--ms, 1.7s) cubic-bezier(.2, .9, .3, 1.15) both; }
 .flash.ours { background: var(--green); color: var(--on-green); }
 .flash.opp { background: var(--red); color: var(--on-red); }
 .flash .fi { font-size: 2.8rem; line-height: 1; }
@@ -780,3 +780,18 @@ button.link { padding-block: .5rem; }
 .fixrow { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem 0; border-top: 1px solid var(--line); }
 .fixrow span { min-width: 0; overflow-wrap: anywhere; }
 .fixrow .btn { flex: none; }
+
+/* oslava křížků a zavření */
+.fsub { font-size: .95rem; font-weight: 700; opacity: .95; }
+.flash.gold { background: var(--brass); color: var(--ink); }
+.flash.gold .fi { font-size: 2rem; letter-spacing: .08em; }
+.flash.gold.big .fi { font-size: 2.6rem; }
+.flash.gold.t4 .fi { font-size: 4.4rem; letter-spacing: 0; }
+.flash.gold.t4 strong { font-size: 2.3rem; }
+.flash.mini { top: calc(env(safe-area-inset-top, 0px) + .7rem); padding: .3rem .95rem; border-radius: 999px; font-weight: 800; background: var(--brass); color: var(--ink); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); animation: miniin var(--ms, 1.3s) ease both; }
+@keyframes miniin {
+  0% { opacity: 0; transform: translate(-50%, -10px); }
+  15%, 80% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+@media (prefers-reduced-motion: reduce) { .flash.mini { animation: flashfade var(--ms, 1.3s) both; transform: translateX(-50%); } }

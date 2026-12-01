@@ -1,7 +1,16 @@
 // Přehled verzí. Novou verzi přidej úplně nahoru a zvyš VERSION.
-export const VERSION = "0.25";
+export const VERSION = "0.26";
 
 export const CHANGELOG = [
+  {
+    version: "0.26",
+    date: "1. 12. 2026",
+    changes: [
+      "Oslava výjimečných hodů našeho hráče: malý křížek (95 až 132) jen drobná nálepka nahoře, střední křížek (133 až 168) kartička, velký křížek (170 a víc) velká zlatá oslava a 180 největší s terčem. Hody soupeře se neslaví.",
+      "Oslava po vyhraném legu a zápase navíc ukáže, ze kterého zbytku se zavíralo, a případně i křížek (třeba Zavřeno ze 141).",
+      "Oslavy jsou beze zvuku, nebrání zápisu a patří ke konkrétnímu zápasu, takže se po rychlém přechodu na jiný zápas neukážou jinde."
+    ]
+  },
   {
     version: "0.25",
     date: "29. 11. 2026",

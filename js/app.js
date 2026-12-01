@@ -401,7 +401,7 @@ function draw() {
   $app.dataset.enter = viewKey !== lastViewKey ? "1" : "";
   lastViewKey = viewKey;
   $app.innerHTML = shell(body);
-  if (state.flash && ok && isLiveScoring()) $app.insertAdjacentHTML("beforeend", flashHtml());
+  if (state.flash && ok && isLiveScoring() && state.flash.key === flashKey()) $app.insertAdjacentHTML("beforeend", flashHtml());
   window.scrollTo(0, y);
 }
 
@@ -2174,34 +2174,64 @@ const actStartLeg = (who) => mutateMatch(state.mslot, (legs) => { legs.push(newL
 
 /* ----- oslava výhry legu a zápasu ----- */
 
+// Hranice oslav podle toho, co u nás padá: malý křížek skoro v každém zápase (jen drobná nálepka),
+// střední občas, velký a 180 vzácně.
+const BIG_CROSS = 170;
+const cross4 = (n) => "✚".repeat(crossOf(n));
+
 function flashHtml() {
   const f = state.flash;
+  const style = `style="--ms:${f.ms || 1700}ms"`;
+  if (f.kind === "cross" && f.tier === 1) return `<div class="flash mini" role="status" ${style}>${esc(f.text)}</div>`;
   const ours = f.side === "our";
-  return `<div class="flash ${ours ? "ours" : "opp"} ${f.kind === "match" ? "big" : ""}" role="status">
-    <span class="fi" aria-hidden="true">${ours ? "🏆" : "🎯"}</span>
+  const cls = f.kind === "cross" ? `gold t${f.tier}` : ours ? "ours" : "opp";
+  const big = f.kind === "match" || (f.kind === "cross" && f.tier >= 3);
+  return `<div class="flash ${cls} ${big ? "big" : ""}" role="status" ${style}>
+    <span class="fi" aria-hidden="true">${f.icon || (ours ? "🏆" : "🎯")}</span>
     <strong>${esc(f.text)}</strong>
+    ${f.sub ? `<span class="fsub">${esc(f.sub)}</span>` : ""}
   </div>`;
 }
 
-// Po zápisu se podívá, jestli kolo rozhodlo leg nebo celý zápas, a ukáže krátkou oslavu.
-function maybeFlash() {
+// Oslava patří ke konkrétnímu zápasu: když si hned otevřeš jiný, nepřeskočí na něj.
+const flashKey = () => `${state.rid ?? ""}/${state.mslot ?? ""}`;
+
+function showFlash(f, ms) {
+  state.flash = { ...f, ms, key: flashKey() };
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { state.flash = null; render(); }, ms);
+  render();
+}
+
+// Po zápisu se podívá, jestli kolo rozhodlo leg nebo zápas, nebo jestli náš hráč hodil křížek, a ukáže krátkou
+// oslavu. Soupeřovy hody se neslaví. entry = { side, score } právě zapsaného kola.
+function maybeFlash(entry) {
   const m = state.matches.get(state.mslot);
   const legs = m?.legs || [];
   const leg = legs[legs.length - 1];
-  if (!leg?.winner) return;
-  const ms = matchState({ legs, legsToWin: m.legsToWin });
-  const name = leg.winner === "our" ? m.ourName : m.oppName;
-  state.flash = ms.decided
-    ? { kind: "match", side: leg.winner, text: `Zápas vyhrál ${name}` }
-    : { kind: "leg", side: leg.winner, text: `Leg pro ${name}` };
-  clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { state.flash = null; render(); }, 1700);
-  render();
+  if (leg?.winner) {
+    const ms = matchState({ legs, legsToWin: m.legsToWin });
+    const name = leg.winner === "our" ? m.ourName : m.oppName;
+    const lv = leg.visits[leg.visits.length - 1];
+    // u našeho zavření se ukáže, ze kolika se zavíralo (a jestli to byl i křížek)
+    const sub = leg.winner === "our" && lv?.out && lv.by === "our" ? `Zavřeno ze ${lv.score}${crossOf(lv.score) ? ` ${cross4(lv.score)}` : ""}` : "";
+    showFlash(ms.decided
+      ? { kind: "match", side: leg.winner, text: `Zápas vyhrál ${name}`, sub }
+      : { kind: "leg", side: leg.winner, text: `Leg pro ${name}`, sub }, 1700);
+    return;
+  }
+  if (entry?.side !== "our") return;
+  const sc = entry.score;
+  if (sc === 180) showFlash({ kind: "cross", tier: 4, side: "our", icon: "🎯", text: "180!" }, 2400);
+  else if (sc >= BIG_CROSS) showFlash({ kind: "cross", tier: 3, side: "our", icon: "✚✚✚", text: `Velký křížek ${sc}` }, 2000);
+  else if (crossOf(sc) === 2) showFlash({ kind: "cross", tier: 2, side: "our", icon: "✚✚", text: `Střední křížek ${sc}` }, 1500);
+  else if (crossOf(sc) === 1) showFlash({ kind: "cross", tier: 1, side: "our", text: `✚ ${sc}` }, 1300);
 }
 
 // Zápis kola: side je null, když se má vzít ta strana, která je na tahu.
 async function actEntry(side, value) {
   let accepted = true;
+  let scored = null;
   await mutateMatch(state.mslot, (legs) => {
     const leg = lastLegOf(legs);
     if (!leg) { accepted = false; return false; }
@@ -2209,8 +2239,9 @@ async function actEntry(side, value) {
     const chk = checkEntry(leg, who, value);
     if (!chk.ok) { toast(chk.error); accepted = false; return false; }
     legs[legs.length - 1] = who === "our" ? addOur(leg, value, state.padUsed, state.padBeton) : addOpp(leg, value);
+    scored = { side: who, score: chk.score };
   });
-  if (accepted) { resetPad(); render(); maybeFlash(); }
+  if (accepted) { resetPad(); render(); maybeFlash(scored); }
 }
 
 async function actUndo() {

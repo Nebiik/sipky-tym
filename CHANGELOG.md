@@ -3,6 +3,12 @@
 Nejnovější je nahoře. Stejný přehled je v aplikaci v záložce Tým.
 
 
+## Verze 0.26 (1. 12. 2026)
+
+- Oslava výjimečných hodů našeho hráče: malý křížek (95 až 132) jen drobná nálepka nahoře, střední křížek (133 až 168) kartička, velký křížek (170 a víc) velká zlatá oslava a 180 největší s terčem. Hody soupeře se neslaví.
+- Oslava po vyhraném legu a zápase navíc ukáže, ze kterého zbytku se zavíralo, a případně i křížek (třeba Zavřeno ze 141).
+- Oslavy jsou beze zvuku, nebrání zápisu a patří ke konkrétnímu zápasu, takže se po rychlém přechodu na jiný zápas neukážou jinde.
+
 ## Verze 0.25 (29. 11. 2026)
 
 - Na obrazovce zápasu přibylo Opravit výsledek legu. Když se omylem zapsalo, že leg vyhrál někdo jiný, jedním klepnutím se vítěz opraví a všechny zapsané hody zůstanou. Zavírací kolo původního vítěze se zahodí, protože se ve skutečnosti nestalo, takže se nezkreslí průměr ani křížky.
