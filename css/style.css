@@ -795,3 +795,6 @@ button.link { padding-block: .5rem; }
   100% { opacity: 0; transform: translate(-50%, -6px); }
 }
 @media (prefers-reduced-motion: reduce) { .flash.mini { animation: flashfade var(--ms, 1.3s) both; transform: translateX(-50%); } }
+
+.legstotal { margin: .5rem 0 0; text-align: center; font-variant-numeric: tabular-nums; }
+.slot-res .legs { display: block; font-weight: 400; font-size: .72rem; text-align: right; }

@@ -3,6 +3,11 @@
 Nejnovější je nahoře. Stejný přehled je v aplikaci v záložce Tým.
 
 
+## Verze 0.27 (6. 12. 2026)
+
+- Součet legů celého kola včetně týmovky a kriketu: v detailu kola (např. 16 : 27 s rozpisem jednotlivci, týmovka, kriket), ve statistikách pod tabulkou hráčů i u každého kola v seznamu Kola.
+- Změna hráčů v zápase: tlačítko Změnit hráče na obrazovce zápisu i v souhrnu hotového zápasu. Půjde změnit našeho hráče i soupeře kdykoli zpětně, zapsané hody a výsledek zůstanou.
+
 ## Verze 0.26 (1. 12. 2026)
 
 - Oslava výjimečných hodů našeho hráče: malý křížek (95 až 132) jen drobná nálepka nahoře, střední křížek (133 až 168) kartička, velký křížek (170 a víc) velká zlatá oslava a 180 největší s terčem. Hody soupeře se neslaví.

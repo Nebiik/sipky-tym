@@ -19,7 +19,7 @@ import {
   START, other, dartLabel, newLeg, remaining, turnOf, needsBull,
   checkEntry, addOur, addOpp, endLeg, undoVisit, isEmptyLeg, crossOf, sideStats, tally, matchState,
   roundSummary, playerTotals, visitBetons, BETON_FINE,
-  roundOutcome, opponentTotals, teamTotals, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition,
+  roundOutcome, opponentTotals, teamTotals, roundLegs, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition,
   setLegWinner, trimAfterDecision
 } from "./scoring.js";
 
@@ -1057,6 +1057,14 @@ function lineupPanel(r) {
     </section>`;
 }
 
+// Celkové legy kola včetně týmovky a kriketu.
+function legsLine(L) {
+  if (!L.our && !L.opp) return "";
+  const parts = [["jednotlivci", L.single], ["týmovka", L.team501], ["kriket", L.cricket]]
+    .filter(([, v]) => v.our || v.opp).map(([n, v]) => `${n} ${v.our}:${v.opp}`);
+  return `<p class="legstotal"><strong>Legy celkem ${L.our} : ${L.opp}</strong>${parts.length > 1 ? ` <span class="muted">(${parts.join(", ")})</span>` : ""}</p>`;
+}
+
 function viewRound(r) {
   const all = [...state.matches.values()];
   const sum = roundSummary(all);
@@ -1076,6 +1084,7 @@ function viewRound(r) {
       <span class="rs-team">${esc(r.opponent)}</span>
     </div>
     ${outcome ? `<p class="outcomebar ${outcome}">${OUTCOME[outcome].banner}</p>` : ""}
+    ${legsLine(roundLegs(all))}
     ${lineupPanel(r)}
     <h2>Zápasy</h2>
     <div class="slots">${Array.from({ length: SLOT_COUNT }, (_, i) => slotRow(i + 1, nextN)).join("")}</div>`;
@@ -1262,12 +1271,16 @@ function viewSeasonStats() {
         <tfoot><tr><td class="nm">Celkem</td><td>${t.played}</td><td>${t.won}:${t.lost}</td><td>${t.legsW}:${t.legsL}</td><td>${fmtAvg(t.avg)}</td><td>${t.c95}</td><td>${t.c133}</td><td>${t.c170}</td><td>${t.n180}</td><td>${t.beton}</td><td>${t.fine} Kč</td></tr></tfoot>
       </table></div>
     </details>
+    ${(() => {
+      const tm = roundLegs(all.filter((m) => m.kind !== "single"));
+      return `<p class="legstotal"><strong>Legy celkem včetně týmovky a kriketu ${t.legsW + tm.our} : ${t.legsL + tm.opp}</strong> <span class="muted">(jednotlivci ${t.legsW}:${t.legsL}, týmovka ${tm.team501.our}:${tm.team501.opp}, kriket ${tm.cricket.our}:${tm.cricket.opp})</span></p>`;
+    })()}
     <p class="muted legend">Hrál = zápasy se zapsanými šipkami, V:P výhry a prohry v jednotlivcích. Průměr je z celku (všechny body děleno všemi šipkami). Týmovka a kriket se nezapisují po šipkách, takže v nich nejsou.</p>`;
   }
 
   const dayText = (d) => `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`;
   const roundRows = [
-    ...state.rounds.map((r) => ({ id: r.id, date: r.date.toDate(), opponent: r.opponent, ourWins: r.ourWins || 0, oppWins: r.oppWins || 0, out: roundOutcome(r) })),
+    ...state.rounds.map((r) => ({ id: r.id, date: r.date.toDate(), opponent: r.opponent, ourWins: r.ourWins || 0, oppWins: r.oppWins || 0, out: roundOutcome(r), legs: (() => { const L = roundLegs(all.filter((m) => m.roundId === r.id)); return L.our || L.opp ? L : null; })() })),
     ...(base?.rounds || []).map((r) => ({ id: null, date: new Date(`${r.date}T12:00:00`), opponent: r.opponent, ourWins: r.ourWins, oppWins: r.oppWins, out: roundOutcome({ ourWins: r.ourWins, oppWins: r.oppWins, played: SLOT_COUNT }) }))
   ].sort((a, b) => b.date - a.date);
   if (roundRows.length) {
@@ -1276,7 +1289,7 @@ function viewSeasonStats() {
       const inner = `
         <span class="no" aria-hidden="true">${r.out === "win" ? "🏆" : r.out === "loss" ? "✗" : r.out === "draw" ? "=" : "…"}</span>
         <span class="slot-name">vs. ${esc(r.opponent)} <span class="muted">${dayText(r.date)}${r.id ? "" : ", starší kolo"}</span></span>
-        <span class="slot-res">${r.ourWins} : ${r.oppWins}</span>`;
+        <span class="slot-res">${r.ourWins} : ${r.oppWins}${r.legs ? `<small class="muted legs"> legy ${r.legs.our}:${r.legs.opp}</small>` : ""}</span>`;
       return r.id ? `<button class="${cls}" data-action="round-open" data-id="${r.id}">${inner}</button>` : `<div class="${cls} legacy">${inner}</div>`;
     }).join("")}</div>`;
   }
@@ -1637,6 +1650,7 @@ function viewScoring(r, m) {
   const tools = `
     <div class="tools">
       ${hasHistory ? `<button class="btn" data-action="match-undo">Vrátit poslední</button>` : ""}
+      <button class="btn" data-action="match-players">Změnit hráče</button>
       ${inLeg ? `<details class="manual"><summary>Rozhodnout leg ručně</summary>
         <div class="duel">
           <button class="btn" data-action="leg-win" data-who="our">Vyhrál ${esc(nm("our"))}</button>
@@ -1713,6 +1727,7 @@ function viewMatchSummary(r, m) {
       </details>`).join("")}
     <div class="tools">
       <button class="btn" data-action="match-reopen">Znovu otevřít zápis</button>
+      <button class="btn" data-action="match-players">Změnit hráče</button>
       ${manage ? `<button class="btn danger" data-action="match-delete">Smazat zápas</button>` : ""}
     </div>`;
 }
@@ -2028,6 +2043,29 @@ function openMatchStartDialog(slot) {
         <span class="spacer"></span>
         <button type="button" class="btn" data-dlg="close">Zrušit</button>
         <button type="submit" class="btn primary">Začít zapisovat</button>
+      </div>
+    </form>`;
+  $dlg.showModal();
+}
+
+function openMatchPlayersDialog() {
+  const r = curRound();
+  const m = state.matches.get(state.mslot);
+  if (!r || !m) return;
+  const withCur = (list, id, name) => (list.some((p) => p.id === id) ? list : [...list, { id, name }]);
+  const our = withCur(r.ourPlayers || [], m.ourId, m.ourName);
+  const opp = withCur(r.oppPlayers || [], m.oppId, m.oppName);
+  const chip = (name, p, cur) => `<label class="chip"><input type="radio" name="${name}" value="${esc(p.id)}" ${p.id === cur ? "checked" : ""}><span>${esc(p.name)}</span></label>`;
+  $dlg.innerHTML = `
+    <form id="matchPlayersForm" class="stack" data-slot="${m.slot}">
+      <h2>Zápas ${m.slot}, hráči</h2>
+      <p class="muted">Změní se jen jména. Zapsané hody a výsledek zůstanou. Chybí hráč? Přidej ho v kole přes Upravit.</p>
+      <fieldset class="types"><legend>Náš hráč</legend>${our.map((p) => chip("our", p, m.ourId)).join("")}</fieldset>
+      <fieldset class="types"><legend>Soupeř</legend>${opp.map((p) => chip("opp", p, m.oppId)).join("")}</fieldset>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-dlg="close">Zrušit</button>
+        <button type="submit" class="btn primary">Uložit</button>
       </div>
     </form>`;
   $dlg.showModal();
@@ -2493,6 +2531,7 @@ document.addEventListener("click", async (e) => {
       case "match-undo": await actUndo(); break;
       case "match-finish": await actFinish(); break;
       case "match-reopen": await actReopen(); break;
+      case "match-players": openMatchPlayersDialog(); break;
       case "match-delete": await actDeleteMatch(); break;
       case "tour-new": openTournamentDialog(); break;
       case "tour-edit": openTournamentDialog(id); break;
@@ -2819,6 +2858,20 @@ document.addEventListener("submit", async (e) => {
       render();
       window.scrollTo(0, 0);
       await setDoc(doc(db, "rounds", state.rid, "matches", id), { ...data, updatedAt: serverTimestamp() });
+      return;
+    }
+
+    if (f.id === "matchPlayersForm") {
+      const r = curRound();
+      const m = state.matches.get(Number(f.dataset.slot));
+      if (!m) return;
+      const pick = (list, id, curId, curName) => list.find((p) => p.id === id) || (id === curId ? { id: curId, name: curName } : null);
+      const our = pick(r.ourPlayers || [], fd.get("our"), m.ourId, m.ourName);
+      const opp = pick(r.oppPlayers || [], fd.get("opp"), m.oppId, m.oppName);
+      if (!our || !opp) { toast("Vyber našeho hráče i soupeře."); return; }
+      closeDialog();
+      await mutateMatch(m.slot, () => ({ ourId: our.id, ourName: our.name, oppId: opp.id, oppName: opp.name }));
+      toast("Hráči jsou změněni.");
       return;
     }
 

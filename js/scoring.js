@@ -235,6 +235,21 @@ export function roundSummary(matches) {
   return { ourWins, oppWins, played };
 }
 
+// Legy celého kola: jednotlivci podle zapsaných legů, týmovka a kriket podle výsledku.
+export function roundLegs(matches) {
+  const z = () => ({ our: 0, opp: 0 });
+  const out = { our: 0, opp: 0, single: z(), team501: z(), cricket: z() };
+  for (const m of matches) {
+    let a;
+    if (m.kind === "single") { if (!(m.legs || []).length) continue; a = tally(m.legs); }
+    else if (m.kind === "team501" || m.kind === "cricket") { a = { our: m.result?.our || 0, opp: m.result?.opp || 0 }; }
+    else continue;
+    out[m.kind].our += a.our; out[m.kind].opp += a.opp;
+    out.our += a.our; out.opp += a.opp;
+  }
+  return out;
+}
+
 // Součty našich hráčů přes všechny jejich zápasy v kole.
 export function playerTotals(matches) {
   const map = new Map();

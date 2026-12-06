@@ -1,7 +1,15 @@
 // Přehled verzí. Novou verzi přidej úplně nahoru a zvyš VERSION.
-export const VERSION = "0.26";
+export const VERSION = "0.27";
 
 export const CHANGELOG = [
+  {
+    version: "0.27",
+    date: "6. 12. 2026",
+    changes: [
+      "Součet legů celého kola včetně týmovky a kriketu: v detailu kola (např. 16 : 27 s rozpisem jednotlivci, týmovka, kriket), ve statistikách pod tabulkou hráčů i u každého kola v seznamu Kola.",
+      "Změna hráčů v zápase: tlačítko Změnit hráče na obrazovce zápisu i v souhrnu hotového zápasu. Půjde změnit našeho hráče i soupeře kdykoli zpětně, zapsané hody a výsledek zůstanou."
+    ]
+  },
   {
     version: "0.26",
     date: "1. 12. 2026",
