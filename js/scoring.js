@@ -235,6 +235,14 @@ export function roundSummary(matches) {
   return { ourWins, oppWins, played };
 }
 
+// Statistika jedné strany v zápase včetně ručních oprav křížků (m.adj = { our: {c95,c133,c170}, opp: {...} }).
+export function matchSide(m, side) {
+  const st = sideStats(m.legs || [], side);
+  const a = m.adj && m.adj[side];
+  if (a) for (const k of ["c95", "c133", "c170"]) st[k] = Math.max(0, st[k] + (Number.isInteger(a[k]) ? a[k] : 0));
+  return st;
+}
+
 // Legy celého kola: jednotlivci podle zapsaných legů, týmovka a kriket podle výsledku.
 export function roundLegs(matches) {
   const z = () => ({ our: 0, opp: 0 });
@@ -257,7 +265,7 @@ export function playerTotals(matches) {
     if (m.kind !== "single" || !(m.legs || []).length) continue;
     if (!map.has(m.ourId)) map.set(m.ourId, { id: m.ourId, name: m.ourName, matches: 0, won: 0, lost: 0, legsW: 0, legsL: 0, points: 0, darts: 0, c95: 0, c133: 0, c170: 0, n180: 0, beton: 0 });
     const p = map.get(m.ourId);
-    const st = sideStats(m.legs, "our");
+    const st = matchSide(m, "our");
     const t = tally(m.legs);
     p.matches++; p.legsW += t.our; p.legsL += t.opp;
     p.points += st.points; p.darts += st.darts;
@@ -290,7 +298,7 @@ export function opponentTotals(matches) {
     if (m.kind !== "single" || !(m.legs || []).length) continue;
     if (!map.has(m.oppId)) map.set(m.oppId, { id: m.oppId, name: m.oppName, matches: 0, won: 0, lost: 0, legsW: 0, legsL: 0, c95: 0, c133: 0, c170: 0 });
     const p = map.get(m.oppId);
-    const st = sideStats(m.legs, "opp");
+    const st = matchSide(m, "opp");
     const t = tally(m.legs);
     p.matches++; p.legsW += t.opp; p.legsL += t.our;
     p.c95 += st.c95; p.c133 += st.c133; p.c170 += st.c170;
@@ -336,6 +344,13 @@ export function checkEntry(leg, side, rem) {
   return { ok: true, score, prev };
 }
 
+// Beton za kolo pod 20 bodů, který se započítá sám. Když mohl hráč zavírat (zbývalo hodit se dalo na 3 šipky),
+// neví se, jestli šlo o pokus o zavření, takže se nepočítá a rozhodne zapisovatel.
+export function autoBeton(remBefore, score) {
+  if (score >= BETON_LIMIT) return 0;
+  return canFinishWith(remBefore, 3) ? 0 : 1;
+}
+
 // Kolo našeho hráče zadané jako zbytek. Šipky se nezapisují. used = šipek na zavření (jinak 3),
 // beton = počet betonů v kole, který zadal zapisovatel ručně (při zavření se nepočítá).
 export function addOur(leg, rem, used = 3, beton = 0) {
@@ -344,7 +359,10 @@ export function addOur(leg, rem, used = 3, beton = 0) {
   const L = clone(leg);
   L.cur = []; // zbytek po dřívějším zápisu šipek se zahodí
   const out = rem === 0;
-  const b = Number.isInteger(beton) ? Math.min(MAX_VISIT_BETON, Math.max(0, beton)) : 0;
+  const manual = Number.isInteger(beton) ? Math.min(MAX_VISIT_BETON, Math.max(0, beton)) : 0;
+  // kolo pod 20 bodů je beton samo od sebe, pokud to nebyl pokus o zavření (to se z hodu poznat nedá)
+  const auto = autoBeton(remaining(leg, "our"), chk.score) ;
+  const b = Math.max(manual, auto);
   L.visits.push({
     by: "our", score: chk.score, rem,
     used: out ? Math.min(3, Math.max(1, Number.isInteger(used) ? used : 3)) : 3,

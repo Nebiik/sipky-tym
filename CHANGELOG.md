@@ -3,6 +3,12 @@
 Nejnovější je nahoře. Stejný přehled je v aplikaci v záložce Tým.
 
 
+## Verze 0.28 (13. 12. 2026)
+
+- Oprava křížků po zápase: v souhrnu zápasu je nový panel Opravit křížky. Pro naši stranu i soupeře jde přidat nebo odebrat malý, střední i velký křížek. Oprava se počítá do statistik kola i sezóny a jde vrátit zpět.
+- Beton za kolo pod 20 bodů se teď započítá sám, když hráč nemohl zavírat. Když zavírat mohl (zbývalo z dosahu 3 šipek), rozhodne dál zapisovatel tlačítkem Beton. Tlačítka 1× až 4× fungují jako dřív a platí vyšší hodnota, takže nic se nepočítá dvakrát.
+- Pozor: tahle verze mění pravidla databáze (nové pole adj u zápasu). Pravidla je potřeba po nahrání publikovat ve Firebase.
+
 ## Verze 0.27 (6. 12. 2026)
 
 - Součet legů celého kola včetně týmovky a kriketu: v detailu kola (např. 16 : 27 s rozpisem jednotlivci, týmovka, kriket), ve statistikách pod tabulkou hráčů i u každého kola v seznamu Kola.

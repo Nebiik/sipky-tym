@@ -19,7 +19,7 @@ import {
   START, other, dartLabel, newLeg, remaining, turnOf, needsBull,
   checkEntry, addOur, addOpp, endLeg, undoVisit, isEmptyLeg, crossOf, sideStats, tally, matchState,
   roundSummary, playerTotals, visitBetons, BETON_FINE,
-  roundOutcome, opponentTotals, teamTotals, roundLegs, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition,
+  roundOutcome, opponentTotals, teamTotals, roundLegs, matchSide, autoBeton, slotPairText, opponentPosition, ourPosition, padLineup, setLineupPosition,
   setLegWinner, trimAfterDecision
 } from "./scoring.js";
 
@@ -58,6 +58,7 @@ const state = {
   allMatchesStatus: "idle",
   statSort: "wins",    // řazení hráčů ve statistikách zápasů
   padInput: "",        // zbytek, který se právě píše na klávesnici
+  cfOpen: false,
   padBeton: 0,         // počet betonů vybraný pro kolo našeho hráče
   padUsed: 3,          // šipek na zavření (jen náš hráč)
   rsvps: new Map(),    // eventId -> Map(uid -> {status, note})
@@ -1117,7 +1118,7 @@ function viewRound(r) {
           <tr><th>95+</th><th>133+</th><th>170+</th><th>95+</th><th>133+</th><th>170+</th></tr>
         </thead>
         <tbody>${singles.map((m) => {
-          const a = sideStats(m.legs, "our"), b = sideStats(m.legs, "opp"), t = tally(m.legs);
+          const a = matchSide(m, "our"), b = matchSide(m, "opp"), t = tally(m.legs);
           return `<tr><td>${m.slot}</td><td class="nm">${esc(m.ourName)}</td><td class="nm">${esc(m.oppName)}</td><td>${t.our}:${t.opp}</td><td>${a.c95}</td><td>${a.c133}</td><td>${a.c170}</td><td>${b.c95}</td><td>${b.c133}</td><td>${b.c170}</td></tr>`;
         }).join("")}</tbody>
       </table></div>`;
@@ -1543,7 +1544,7 @@ function entryPad(leg, side) {
   if (chk && chk.ok) {
     preview = val === 0
       ? `${ours ? "Zavřeno" : "Soupeř zavřel"} z ${prev}.${ours && state.padBeton ? ` <span class="muted">Beton se při zavření nepočítá.</span>` : ""}`
-      : `${ours ? "Hodil" : "Soupeř hodil"} <strong>${chk.score}</strong>${crossMark(chk.score)}`;
+      : `${ours ? "Hodil" : "Soupeř hodil"} <strong>${chk.score}</strong>${crossMark(chk.score)}${ours && autoBeton(prev, chk.score) ? ` <span class="bet">beton (pod 20) se započítá sám</span>` : ours && chk.score < 20 ? ` <span class="muted">Šel zavírat? Když ne, dej Beton.</span>` : ""}`;
   } else if (chk) {
     preview = `<span class="err">${esc(chk.error)}</span>`;
   }
@@ -1578,8 +1579,8 @@ function viewScoring(r, m) {
   const inLeg = !!last && !last.winner;
   const fresh = !last || (last.winner && !ms.decided);
   const turn = inLeg ? turnOf(last) : null;
-  const so = sideStats(legs, "our");
-  const sp = sideStats(legs, "opp");
+  const so = matchSide(m, "our");
+  const sp = matchSide(m, "opp");
   const remShow = (side) => (fresh ? START : remaining(last, side));
   const nm = (side) => (side === "our" ? m.ourName : m.oppName);
   const legWord = (n) => (n === 1 ? "vítězný leg" : n < 5 ? "vítězné legy" : "vítězných legů");
@@ -1683,11 +1684,34 @@ function viewScoring(r, m) {
     ${board}${panel}${tools}${fixBox}${hist}`;
 }
 
+// Ruční oprava křížků po zápase (když se při zápisu spletlo): odebrat nebo přidat křížek v každém pásmu.
+function crossFixBox(m) {
+  const types = [["c95", "✚", "95 až 132"], ["c133", "✚✚", "133 až 169"], ["c170", "✚✚✚", "170 a víc"]];
+  const changed = ["our", "opp"].some((s) => types.some(([k]) => (m.adj?.[s]?.[k] || 0) !== 0));
+  const side = (s, title, name) => {
+    const raw = sideStats(m.legs || [], s);
+    const cur = matchSide(m, s);
+    return `<div class="cfside"><h3>${esc(title)} <span class="muted">${esc(name)}</span></h3>
+      ${types.map(([k, mark, range]) => `<div class="cfrow">
+        <span class="cflbl">${mark} <small class="muted">${range}</small></span>
+        <button class="btn" data-action="cross-adj" data-side="${s}" data-k="${k}" data-d="-1" ${cur[k] <= 0 ? "disabled" : ""} aria-label="Odebrat křížek">−</button>
+        <strong class="cfval">${cur[k]}</strong>
+        <button class="btn" data-action="cross-adj" data-side="${s}" data-k="${k}" data-d="1" aria-label="Přidat křížek">+</button>
+        ${cur[k] !== raw[k] ? `<small class="muted">zapsáno ${raw[k]}</small>` : ""}
+      </div>`).join("")}</div>`;
+  };
+  return `<details class="crossfix" ${changed || state.cfOpen ? "open" : ""}><summary>Opravit křížky${changed ? " (upraveno)" : ""}</summary>
+    <p class="muted">Když se při zápisu něco nepovedlo a křížky nesedí s arch papírem, uprav je tady. Počítá se to do statistik.</p>
+    ${side("our", "Naše", m.ourName)}${side("opp", "Soupeř", m.oppName)}
+    ${changed ? `<button class="btn" data-action="cross-reset">Vrátit na zapsané</button>` : ""}
+  </details>`;
+}
+
 function viewMatchSummary(r, m) {
   const legs = m.legs || [];
   const ms = matchState(m);
-  const a = sideStats(legs, "our");
-  const b = sideStats(legs, "opp");
+  const a = matchSide(m, "our");
+  const b = matchSide(m, "opp");
   const res = m.result || { our: ms.our, opp: ms.opp };
   const winner = res.our > res.opp ? "our" : res.opp > res.our ? "opp" : null;
   const row = (label, x, y) => `<tr><td>${x}</td><th>${label}</th><td>${y}</td></tr>`;
@@ -1719,6 +1743,7 @@ function viewMatchSummary(r, m) {
     </table></div>
     ${a.betonTotal ? `<p class="fine">Pokuta za betony: <strong>${a.fine} Kč</strong>${a.betonLegs ? ` <span class="muted">(z toho ${a.betonLegs} za nezavřený leg)</span>` : ""}</p>` : ""}
     <p class="muted legend">Křížek se počítá za nejvyšší pásmo kola: 95 až 132 jeden, 133 až 169 dva, 170 a víc tři. Beton je kolo s méně než 20 body a každá šipka vedle (mimo zavírání), plus jeden za nezavřený leg. Soupeře sledujeme jen kvůli křížkům.</p>
+    ${crossFixBox(m)}
     <h2>Legy</h2>
     ${legs.map((leg, i) => `
       <details class="legbox">
@@ -2491,7 +2516,7 @@ document.addEventListener("click", async (e) => {
       case "round-open": openRound(id); window.scrollTo(0, 0); break;
       case "round-back": closeRound(); render(); window.scrollTo(0, 0); break;
       case "slot": handleSlot(Number(t.dataset.n)); break;
-      case "match-back": state.mslot = null; resetPad(); render(); window.scrollTo(0, 0); break;
+      case "match-back": state.cfOpen = false; state.mslot = null; resetPad(); render(); window.scrollTo(0, 0); break;
       case "leg-start": await actStartLeg(who); break;
       case "leg-win": await actLegWin(who); break;
       case "pad-key":
@@ -2532,6 +2557,21 @@ document.addEventListener("click", async (e) => {
       case "match-finish": await actFinish(); break;
       case "match-reopen": await actReopen(); break;
       case "match-players": openMatchPlayersDialog(); break;
+      case "cross-adj": {
+        state.cfOpen = true;
+        const s = t.dataset.side, k = t.dataset.k, d = Number(t.dataset.d);
+        if (!["our", "opp"].includes(s) || !["c95", "c133", "c170"].includes(k) || ![-1, 1].includes(d)) break;
+        await mutateMatch(state.mslot, (legs, m) => {
+          const adj = JSON.parse(JSON.stringify(m.adj || {}));
+          adj[s] = adj[s] || {};
+          const cur = matchSide(m, s)[k];
+          if (cur + d < 0) return false;
+          adj[s][k] = Math.max(-99, Math.min(99, (adj[s][k] || 0) + d));
+          return { adj };
+        });
+        break;
+      }
+      case "cross-reset": await mutateMatch(state.mslot, () => ({ adj: {} })); break;
       case "match-delete": await actDeleteMatch(); break;
       case "tour-new": openTournamentDialog(); break;
       case "tour-edit": openTournamentDialog(id); break;

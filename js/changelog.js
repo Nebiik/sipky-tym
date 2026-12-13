@@ -1,7 +1,16 @@
 // Přehled verzí. Novou verzi přidej úplně nahoru a zvyš VERSION.
-export const VERSION = "0.27";
+export const VERSION = "0.28";
 
 export const CHANGELOG = [
+  {
+    version: "0.28",
+    date: "13. 12. 2026",
+    changes: [
+      "Oprava křížků po zápase: v souhrnu zápasu je nový panel Opravit křížky. Pro naši stranu i soupeře jde přidat nebo odebrat malý, střední i velký křížek. Oprava se počítá do statistik kola i sezóny a jde vrátit zpět.",
+      "Beton za kolo pod 20 bodů se teď započítá sám, když hráč nemohl zavírat. Když zavírat mohl (zbývalo z dosahu 3 šipek), rozhodne dál zapisovatel tlačítkem Beton. Tlačítka 1× až 4× fungují jako dřív a platí vyšší hodnota, takže nic se nepočítá dvakrát.",
+      "Pozor: tahle verze mění pravidla databáze (nové pole adj u zápasu). Pravidla je potřeba po nahrání publikovat ve Firebase."
+    ]
+  },
   {
     version: "0.27",
     date: "6. 12. 2026",

@@ -798,3 +798,11 @@ button.link { padding-block: .5rem; }
 
 .legstotal { margin: .5rem 0 0; text-align: center; font-variant-numeric: tabular-nums; }
 .slot-res .legs { display: block; font-weight: 400; font-size: .72rem; text-align: right; }
+
+.crossfix { margin: .8rem 0; padding: .6rem .85rem; background: var(--panel); border-radius: 10px; }
+.crossfix summary { cursor: pointer; font-weight: 700; }
+.cfside h3 { margin: .8rem 0 .3rem; font-size: 1rem; }
+.cfrow { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; }
+.cflbl { flex: 1; }
+.cfval { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+.cfrow .btn { min-width: 44px; min-height: 44px; }
