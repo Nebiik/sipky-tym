@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-14T00:53:57.012Z",
-  "sourceSync": "14.12.2026 00:06",
+  "checkedAt": "2026-12-14T19:12:11.154Z",
+  "sourceSync": "14.12.2026 20:06",
   "source": "sipky.org (UŠO, systém Leguan)",
   "sourceUrl": "https://www.sipky.org/?region=jmoss&page=ligova-skupina&league=82945",
   "group": "2. liga C (neděle)",
@@ -121,6 +121,22 @@
     },
     {
       "rank": 8,
+      "team": "Strmeň Kohoutovice",
+      "played": 10,
+      "v": 3,
+      "vp": 0,
+      "r": 0,
+      "pp": 0,
+      "p": 7,
+      "k": 0,
+      "scoreFor": 83,
+      "scoreAgainst": 97,
+      "legsFor": 200,
+      "legsAgainst": 222,
+      "points": 9
+    },
+    {
+      "rank": 9,
       "team": "DC Womitz killers Omice",
       "played": 9,
       "v": 3,
@@ -134,22 +150,6 @@
       "legsFor": 169,
       "legsAgainst": 214,
       "points": 9
-    },
-    {
-      "rank": 9,
-      "team": "Strmeň Kohoutovice",
-      "played": 9,
-      "v": 2,
-      "vp": 0,
-      "r": 0,
-      "pp": 0,
-      "p": 7,
-      "k": 0,
-      "scoreFor": 68,
-      "scoreAgainst": 94,
-      "legsFor": 168,
-      "legsAgainst": 212,
-      "points": 6
     },
     {
       "rank": 10,
@@ -170,17 +170,17 @@
     {
       "rank": 11,
       "team": "Double Trouble Brno B",
-      "played": 9,
+      "played": 10,
       "v": 0,
       "vp": 0,
       "r": 0,
       "pp": 0,
-      "p": 9,
+      "p": 10,
       "k": 0,
-      "scoreFor": 26,
-      "scoreAgainst": 136,
-      "legsFor": 92,
-      "legsAgainst": 280,
+      "scoreFor": 29,
+      "scoreAgainst": 151,
+      "legsFor": 102,
+      "legsAgainst": 312,
       "points": 0
     }
   ],
