@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-12T18:10:05.543Z",
-  "sourceSync": "12.12.2026 19:06",
+  "checkedAt": "2026-12-14T00:53:57.012Z",
+  "sourceSync": "14.12.2026 00:06",
   "source": "sipky.org (UŠO, systém Leguan)",
   "sourceUrl": "https://www.sipky.org/?region=jmoss&page=ligova-skupina&league=82945",
   "group": "2. liga C (neděle)",
@@ -10,18 +10,18 @@
     {
       "rank": 1,
       "team": "Kouzelníci z Yellow Fish",
-      "played": 8,
-      "v": 8,
+      "played": 9,
+      "v": 9,
       "vp": 0,
       "r": 0,
       "pp": 0,
       "p": 0,
       "k": 0,
-      "scoreFor": 111,
-      "scoreAgainst": 33,
-      "legsFor": 240,
-      "legsAgainst": 107,
-      "points": 24
+      "scoreFor": 126,
+      "scoreAgainst": 36,
+      "legsFor": 272,
+      "legsAgainst": 119,
+      "points": 27
     },
     {
       "rank": 2,
@@ -42,6 +42,22 @@
     {
       "rank": 3,
       "team": "Zálesáci",
+      "played": 10,
+      "v": 7,
+      "vp": 0,
+      "r": 0,
+      "pp": 0,
+      "p": 3,
+      "k": 0,
+      "scoreFor": 103,
+      "scoreAgainst": 77,
+      "legsFor": 243,
+      "legsAgainst": 191,
+      "points": 21
+    },
+    {
+      "rank": 4,
+      "team": "Šipkaři Budišov",
       "played": 9,
       "v": 6,
       "vp": 0,
@@ -49,14 +65,14 @@
       "pp": 0,
       "p": 3,
       "k": 0,
-      "scoreFor": 93,
-      "scoreAgainst": 69,
-      "legsFor": 219,
-      "legsAgainst": 172,
+      "scoreFor": 86,
+      "scoreAgainst": 76,
+      "legsFor": 205,
+      "legsAgainst": 186,
       "points": 18
     },
     {
-      "rank": 4,
+      "rank": 5,
       "team": "Double Trouble Brno",
       "played": 8,
       "v": 5,
@@ -72,36 +88,20 @@
       "points": 17
     },
     {
-      "rank": 5,
+      "rank": 6,
       "team": "DC Zmije Třebíč",
-      "played": 9,
+      "played": 10,
       "v": 4,
       "vp": 2,
       "r": 0,
       "pp": 1,
-      "p": 2,
-      "k": 0,
-      "scoreFor": 90,
-      "scoreAgainst": 75,
-      "legsFor": 216,
-      "legsAgainst": 183,
-      "points": 17
-    },
-    {
-      "rank": 6,
-      "team": "Šipkaři Budišov",
-      "played": 8,
-      "v": 5,
-      "vp": 0,
-      "r": 0,
-      "pp": 0,
       "p": 3,
       "k": 0,
-      "scoreFor": 76,
-      "scoreAgainst": 68,
-      "legsFor": 179,
-      "legsAgainst": 167,
-      "points": 15
+      "scoreFor": 98,
+      "scoreAgainst": 85,
+      "legsFor": 235,
+      "legsAgainst": 209,
+      "points": 17
     },
     {
       "rank": 7,
@@ -122,17 +122,17 @@
     {
       "rank": 8,
       "team": "DC Womitz killers Omice",
-      "played": 8,
+      "played": 9,
       "v": 3,
       "vp": 0,
       "r": 0,
       "pp": 0,
-      "p": 5,
+      "p": 6,
       "k": 0,
-      "scoreFor": 64,
-      "scoreAgainst": 80,
-      "legsFor": 150,
-      "legsAgainst": 190,
+      "scoreFor": 72,
+      "scoreAgainst": 90,
+      "legsFor": 169,
+      "legsAgainst": 214,
       "points": 9
     },
     {
@@ -154,17 +154,17 @@
     {
       "rank": 10,
       "team": "Klub R Podchod Brno",
-      "played": 9,
+      "played": 10,
       "v": 1,
       "vp": 0,
       "r": 0,
       "pp": 1,
-      "p": 7,
+      "p": 8,
       "k": 0,
-      "scoreFor": 65,
-      "scoreAgainst": 98,
-      "legsFor": 172,
-      "legsAgainst": 217,
+      "scoreFor": 68,
+      "scoreAgainst": 113,
+      "legsFor": 184,
+      "legsAgainst": 249,
       "points": 4
     },
     {
@@ -185,51 +185,6 @@
     }
   ],
   "fixtures": [
-    {
-      "day": "Ne",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "round": 11,
-      "home": "Šipkaři Budišov",
-      "away": "DC Zmije Třebíč",
-      "venue": "Hospoda U Floriánka, Budišov"
-    },
-    {
-      "day": "Ne",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "round": 11,
-      "home": "Double Trouble Brno B",
-      "away": "Strmeň Kohoutovice",
-      "venue": "Bohunická šipka, Brno"
-    },
-    {
-      "day": "Ne",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "round": 11,
-      "home": "Zálesáci",
-      "away": "DC Womitz killers Omice",
-      "venue": "Pohostinství u Lesíka, Třebíč"
-    },
-    {
-      "day": "Ne",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "round": 11,
-      "home": "Kouzelníci z Yellow Fish",
-      "away": "Klub R Podchod Brno",
-      "venue": "Brno - Kulečníkový klub Yellow Fish, Brno"
-    },
-    {
-      "day": "Ne",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "round": 11,
-      "home": "Bastr team Brno",
-      "away": "Double Trouble Brno",
-      "venue": "Pivnice \"U Sama\", Brno"
-    },
     {
       "day": "So",
       "date": "2026-12-19",
