@@ -1,7 +1,16 @@
 // Přehled verzí. Novou verzi přidej úplně nahoru a zvyš VERSION.
-export const VERSION = "0.28";
+export const VERSION = "0.29";
 
 export const CHANGELOG = [
+  {
+    version: "0.29",
+    date: "17. 12. 2026",
+    changes: [
+      "Turnaje: po zápase se dá zadat, kolik zbylo poraženému (501 a 301, nepovinné). Při shodě bodů v tabulce je lepší menší součet zbytků, pak rozhoduje vzájemný zápas. V tabulce přibyl sloupec Zbytek.",
+      "Sestavu zápasu u události (základní sestavu i náhradníky) může teď upravovat každý člen týmu tlačítkem Upravit sestavu. Ostatní údaje události mění dál jen autor a správce.",
+      "Pozor: tahle verze rozšiřuje pravidla databáze (úprava sestavy událostí každým členem). Pravidla je potřeba po nahrání publikovat ve Firebase."
+    ]
+  },
   {
     version: "0.28",
     date: "13. 12. 2026",

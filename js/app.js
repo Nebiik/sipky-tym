@@ -13,7 +13,7 @@ import { VERSION, CHANGELOG } from "./changelog.js";
 import { parseBaselineText, mergeBaseline, sumPlayers } from "./baseline.js";
 import {
   GAMES, MAX_PLAYERS, POINTS_PER_WIN, drawSchedule, computeStandings, tournamentStatus,
-  tournamentWinners, playerRanking, headToHead
+  tournamentWinners, playerRanking, headToHead, startScore
 } from "./tournament.js";
 import {
   START, other, dartLabel, newLeg, remaining, turnOf, needsBull,
@@ -539,6 +539,7 @@ function lineupBlock(ev, votes) {
   if (lineup.length) html += `<p class="lu-title">Základní sestava</p><ul class="lu">${lineup.map(person).join("")}</ul>`;
   if (subs.length) html += `<p class="lu-title">Náhradníci</p><ul class="lu subs">${subs.map(person).join("")}</ul>`;
   if (!lineup.length && !subs.length) html += `<p class="muted nolineup">Sestava zatím není zadaná.</p>`;
+  html += `<p class="lu-edit"><button class="link" data-action="lineup-edit" data-id="${ev.id}">Upravit sestavu</button></p>`;
   if (ev.home) {
     html += `<p class="homeline">🏠 Domácí zápas, 🍺 občerstvení: ${catering.length ? `<strong>${catering.map((u) => esc(state.users.get(u).displayName)).join(", ")}</strong>` : `<span class="muted">zatím nikdo</span>`}</p>`;
   }
@@ -890,19 +891,20 @@ function viewTournament(t) {
 
   // tabulka
   const { rows } = computeStandings(players, matches, results);
+  const hasLeft = rows.some((r) => r.leftN > 0);
   if (st.state === "finished") {
     const w = winnersOf(t);
     html += `<p class="champion">🏆 ${w.length > 1 ? "Shoda na prvním místě" : "Vítěz turnaje"}: <strong>${esc(joinNames(w))}</strong></p>`;
   }
   html += `<h2>Tabulka</h2>
     <div class="tablewrap"><table class="standings">
-      <thead><tr><th>#</th><th>Hráč</th><th>Z</th><th>V</th><th>P</th><th>Body</th></tr></thead>
+      <thead><tr><th>#</th><th>Hráč</th><th>Z</th><th>V</th><th>P</th><th>Body</th>${hasLeft ? "<th>Zbytek</th>" : ""}</tr></thead>
       <tbody>${rows.map((r) => `
         <tr class="${r.rank === 1 && st.state === "finished" ? "first" : ""}">
-          <td>${st.played ? `${r.rank}.` : "–"}</td><td class="nm">${esc(r.name)}</td><td>${r.played}</td><td>${r.wins}</td><td>${r.losses}</td><td><b>${r.points}</b></td>
+          <td>${st.played ? `${r.rank}.` : "–"}</td><td class="nm">${esc(r.name)}</td><td>${r.played}</td><td>${r.wins}</td><td>${r.losses}</td><td><b>${r.points}</b></td>${hasLeft ? `<td>${r.leftN ? r.left : "–"}</td>` : ""}
         </tr>`).join("")}</tbody>
     </table></div>
-    <p class="muted legend">Z zápasy, V výhry, P prohry. Výhra = ${POINTS_PER_WIN} body. Při shodě bodů rozhoduje vzájemný zápas.</p>`;
+    <p class="muted legend">Z zápasy, V výhry, P prohry. Výhra = ${POINTS_PER_WIN} body.${hasLeft ? " Zbytek je součet bodů, které zbývaly hráči v jeho prohraných zápasech." : ""} Při shodě bodů je lepší menší zbytek, pak rozhoduje vzájemný zápas.</p>`;
 
   // zápasy jeden za druhým
   html += `<h2>Zápasy</h2><p class="muted">Odehráno ${st.played} z ${st.total}.${manage ? " Klepnutím na zápas zadáš vítěze." : ""}</p><div class="matches">`;
@@ -914,7 +916,7 @@ function viewTournament(t) {
     const inner = `
       <span class="no">${i + 1}</span>
       <span class="side a ${aWin ? "win" : done ? "lose" : ""}">${esc(names.get(m.a) || "?")}</span>
-      <span class="score">${done ? "✓" : "vs"}</span>
+      <span class="score">${done ? (Number.isFinite(res.left) ? `<small title="Zbylo poraženému">${res.left}</small>` : "✓") : "vs"}</span>
       <span class="side b ${bWin ? "win" : done ? "lose" : ""}">${esc(names.get(m.b) || "?")}</span>`;
     html += manage
       ? `<button class="match ${done ? "done" : ""}" data-action="match" data-id="${t.id}" data-mid="${m.id}">${inner}</button>`
@@ -1841,6 +1843,34 @@ function updateLineupCounts(form) {
   if (sc) sc.textContent = m ? `(${m})` : "";
 }
 
+// Sestavu a náhradníky smí upravit každý člen, ostatní údaje události jen autor a správce.
+function openLineupDialog(id) {
+  const ev = state.events.find((e) => e.id === id);
+  if (!ev || ev.type !== "match") return;
+  const members = [...state.users.values()].filter((u) => isMemberRole(u.role)).sort(byName);
+  const chips = (name, set) => members.map((u) => `
+    <label class="chip"><input type="checkbox" name="${name}" value="${esc(u.id)}" ${set.has(u.id) ? "checked" : ""}><span>${esc(u.displayName)}</span></label>`).join("");
+  $dlg.innerHTML = `
+    <form id="luForm" class="stack" data-id="${id}">
+      <h2>Sestava: ${esc(ev.title || "zápas")}</h2>
+      <fieldset class="players">
+        <legend>Základní sestava <span id="lcount" class="muted"></span></legend>
+        <div class="chips">${chips("lineup", new Set(ev.lineup || []))}</div>
+      </fieldset>
+      <fieldset class="players">
+        <legend>Náhradníci <span id="scount" class="muted"></span></legend>
+        <div class="chips">${chips("subs", new Set(ev.subs || []))}</div>
+      </fieldset>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-dlg="close">Zrušit</button>
+        <button type="submit" class="btn primary">Uložit sestavu</button>
+      </div>
+    </form>`;
+  $dlg.showModal();
+  updateLineupCounts($dlg.querySelector("#luForm"));
+}
+
 function openEventDialog(id, preset) {
   const ev = id ? state.events.find((e) => e.id === id) : null;
   const d = ev ? ev.startsAt.toDate() : preset?.date || defaultStart();
@@ -1973,7 +2003,8 @@ function openMatchDialog(tid, mid) {
   $dlg.innerHTML = `
     <form id="matchForm" class="stack" data-tid="${tid}" data-mid="${mid}">
       <h2>Kdo vyhrál?</h2>
-      <p class="muted">${esc(GAMES[t.game] || "")}. Klepni na jméno vítěze.</p>
+      <p class="muted">${esc(GAMES[t.game] || "")}. ${startScore(t.game) ? "Doplň, kolik zbylo poraženému, a klepni na jméno vítěze." : "Klepni na jméno vítěze."}</p>
+      ${startScore(t.game) ? `<label>Kolik zbylo poraženému (nepovinné)<input type="number" name="left" inputmode="numeric" min="0" max="${startScore(t.game)}" step="1" placeholder="Např. 47" value="${Number.isFinite(res?.left) ? res.left : ""}"></label>` : ""}
       <div class="duel">
         <button type="submit" name="winner" value="${esc(m.a)}" class="btn ${res?.winner === m.a ? "primary" : ""}">${esc(names.get(m.a) || "?")}</button>
         <span class="vs">vs</span>
@@ -2557,6 +2588,7 @@ document.addEventListener("click", async (e) => {
       case "match-finish": await actFinish(); break;
       case "match-reopen": await actReopen(); break;
       case "match-players": openMatchPlayersDialog(); break;
+      case "lineup-edit": openLineupDialog(id); break;
       case "cross-adj": {
         state.cfOpen = true;
         const s = t.dataset.side, k = t.dataset.k, d = Number(t.dataset.d);
@@ -2662,7 +2694,7 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("change", (e) => {
-  const f = e.target.closest("#evForm");
+  const f = e.target.closest("#evForm, #luForm");
   if (!f) return;
   const { name } = e.target;
   if (name === "type") f.querySelector("#matchFields").hidden = e.target.value !== "match";
@@ -2712,6 +2744,15 @@ document.addEventListener("submit", async (e) => {
         state.pendingName = null;
         renderLogin(f.dataset.mode, authMsg(err));
       }
+      return;
+    }
+
+    if (f.id === "luForm") {
+      const lineup = fd.getAll("lineup");
+      if (lineup.length > MAX_LINEUP) { toast(`V základní sestavě je nejvíc ${MAX_LINEUP} hráči.`); return; }
+      await updateDoc(doc(db, "events", f.dataset.id), { lineup, subs: fd.getAll("subs").filter((u) => !lineup.includes(u)) });
+      closeDialog();
+      toast("Sestava je uložená.");
       return;
     }
 
@@ -2831,8 +2872,17 @@ document.addEventListener("submit", async (e) => {
     if (f.id === "matchForm") {
       const winner = e.submitter?.value;
       if (!winner) return;
+      const tt = state.tournaments.find((x) => x.id === f.dataset.tid);
+      const rawLeft = String(fd.get("left") ?? "").trim();
+      const max = startScore(tt?.game);
+      const result = { winner };
+      if (rawLeft !== "") {
+        const left = Number(rawLeft);
+        if (!Number.isInteger(left) || left < 0 || left > max) { toast(`Zbytek musí být číslo od 0 do ${max}.`); return; }
+        result.left = left;
+      }
       await updateDoc(doc(db, "tournaments", f.dataset.tid), {
-        [`results.${f.dataset.mid}`]: { winner }
+        [`results.${f.dataset.mid}`]: result
       });
       closeDialog();
       return;

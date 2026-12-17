@@ -59,11 +59,14 @@ export function drawSchedule(playerIds, double = false, rnd = Math.random) {
     rd.map(([a, b], mi) => ({ id: `r${ri + 1}m${mi + 1}`, r: ri + 1, a, b })));
 }
 
-// Pořadí: 1. body, 2. body ze vzájemných zápasů hráčů se stejným počtem bodů. Když ani to nerozhodne,
-// mají hráči stejné místo (rozhodne rozstřel mimo aplikaci).
+// Kolik bodů zbývalo poraženému (501 nebo 301). Kriket se nezbytkuje.
+export const startScore = (game) => (/^501/.test(game) ? 501 : /^301/.test(game) ? 301 : 0);
+
+// Pořadí: 1. body, 2. součet zbytků v prohraných zápasech (méně je lepší), 3. body ze vzájemných zápasů hráčů
+// se stejným počtem bodů. Když ani to nerozhodne, mají hráči stejné místo (rozhodne rozstřel mimo aplikaci).
 export function computeStandings(players, matches, results) {
   const rows = new Map(players.map((p) => [p.id, {
-    id: p.id, name: p.name, played: 0, wins: 0, losses: 0, points: 0, h2h: 0
+    id: p.id, name: p.name, played: 0, wins: 0, losses: 0, points: 0, h2h: 0, left: 0, leftN: 0
   }]));
   const decided = [];
   for (const m of matches) {
@@ -76,6 +79,7 @@ export function computeStandings(players, matches, results) {
     const win = res.winner === m.a ? a : b;
     const lose = win === a ? b : a;
     win.wins++; lose.losses++;
+    if (Number.isFinite(res.left) && res.left >= 0) { lose.left += res.left; lose.leftN++; }
     win.points += POINTS_PER_WIN;
     decided.push({ a: m.a, b: m.b, winner: win.id });
   }
@@ -93,8 +97,8 @@ export function computeStandings(players, matches, results) {
     }
   }
   const list = [...rows.values()].sort((x, y) =>
-    y.points - x.points || y.h2h - x.h2h || x.name.localeCompare(y.name, "cs"));
-  const same = (x, y) => x.points === y.points && x.h2h === y.h2h;
+    y.points - x.points || x.left - y.left || y.h2h - x.h2h || x.name.localeCompare(y.name, "cs"));
+  const same = (x, y) => x.points === y.points && x.left === y.left && x.h2h === y.h2h;
   list.forEach((row, i) => { row.rank = i > 0 && same(list[i - 1], row) ? list[i - 1].rank : i + 1; });
   return { rows: list };
 }

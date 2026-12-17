@@ -3,6 +3,12 @@
 Nejnovější je nahoře. Stejný přehled je v aplikaci v záložce Tým.
 
 
+## Verze 0.29 (17. 12. 2026)
+
+- Turnaje: po zápase se dá zadat, kolik zbylo poraženému (501 a 301, nepovinné). Při shodě bodů v tabulce je lepší menší součet zbytků, pak rozhoduje vzájemný zápas. V tabulce přibyl sloupec Zbytek.
+- Sestavu zápasu u události (základní sestavu i náhradníky) může teď upravovat každý člen týmu tlačítkem Upravit sestavu. Ostatní údaje události mění dál jen autor a správce.
+- Pozor: tahle verze rozšiřuje pravidla databáze (úprava sestavy událostí každým členem). Pravidla je potřeba po nahrání publikovat ve Firebase.
+
 ## Verze 0.28 (13. 12. 2026)
 
 - Oprava křížků po zápase: v souhrnu zápasu je nový panel Opravit křížky. Pro naši stranu i soupeře jde přidat nebo odebrat malý, střední i velký křížek. Oprava se počítá do statistik kola i sezóny a jde vrátit zpět.
