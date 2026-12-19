@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-18T19:45:08.080Z",
-  "sourceSync": "18.12.2026 20:36",
+  "checkedAt": "2026-12-19T19:06:35.791Z",
+  "sourceSync": "19.12.2026 20:06",
   "source": "sipky.org (UŠO, systém Leguan)",
   "sourceUrl": "https://www.sipky.org/?region=jmoss&page=ligova-skupina&league=82945",
   "group": "2. liga C (neděle)",
@@ -186,13 +186,22 @@
   ],
   "fixtures": [
     {
-      "day": "So",
-      "date": "2026-12-19",
-      "time": "16:00",
-      "round": 9,
-      "home": "Kouzelníci z Yellow Fish",
-      "away": "Bastr team Brno",
-      "venue": "Brno - Kulečníkový klub Yellow Fish, Brno"
+      "day": "Ne",
+      "date": "2027-01-10",
+      "time": "15:00",
+      "round": 2,
+      "home": "Bastr team Brno",
+      "away": "DC Womitz killers Omice",
+      "venue": "Pivnice \"U Sama\", Brno"
+    },
+    {
+      "day": "Ne",
+      "date": "2027-01-10",
+      "time": "15:00",
+      "round": 6,
+      "home": "Double Trouble Brno",
+      "away": "Šipkaři Budišov",
+      "venue": "Bohunická šipka, Brno"
     }
   ],
   "fixturesStatus": "ok"
