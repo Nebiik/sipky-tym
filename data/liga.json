@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-19T19:06:35.791Z",
-  "sourceSync": "19.12.2026 20:06",
+  "checkedAt": "2026-12-20T19:19:31.432Z",
+  "sourceSync": "20.12.2026 20:06",
   "source": "sipky.org (UŠO, systém Leguan)",
   "sourceUrl": "https://www.sipky.org/?region=jmoss&page=ligova-skupina&league=82945",
   "group": "2. liga C (neděle)",
@@ -106,18 +106,18 @@
     {
       "rank": 7,
       "team": "Podchod klub Brno",
-      "played": 10,
-      "v": 3,
+      "played": 11,
+      "v": 4,
       "vp": 0,
       "r": 0,
       "pp": 1,
       "p": 6,
       "k": 0,
-      "scoreFor": 82,
-      "scoreAgainst": 99,
-      "legsFor": 204,
-      "legsAgainst": 230,
-      "points": 10
+      "scoreFor": 96,
+      "scoreAgainst": 103,
+      "legsFor": 236,
+      "legsAgainst": 239,
+      "points": 13
     },
     {
       "rank": 8,
@@ -170,17 +170,17 @@
     {
       "rank": 11,
       "team": "Double Trouble Brno B",
-      "played": 10,
+      "played": 11,
       "v": 0,
       "vp": 0,
       "r": 0,
       "pp": 0,
-      "p": 10,
+      "p": 11,
       "k": 0,
-      "scoreFor": 29,
-      "scoreAgainst": 151,
-      "legsFor": 102,
-      "legsAgainst": 312,
+      "scoreFor": 33,
+      "scoreAgainst": 165,
+      "legsFor": 111,
+      "legsAgainst": 344,
       "points": 0
     }
   ],
